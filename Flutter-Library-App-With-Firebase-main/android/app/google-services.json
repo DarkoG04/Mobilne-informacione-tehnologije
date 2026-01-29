@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "1064378473953",
+    "project_id": "flutter-library-app-ebfae",
+    "storage_bucket": "flutter-library-app-ebfae.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1064378473953:android:a5e421f36aab49494fc6a0",
+        "android_client_info": {
+          "package_name": "com.example.library_app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAMEGzw4rNGWgXSTz9uOZaav3DYhdtgtSw"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
