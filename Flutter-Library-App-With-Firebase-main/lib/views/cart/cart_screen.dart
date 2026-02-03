@@ -147,7 +147,7 @@ class CartScreen extends StatelessWidget {
             children: [
               Expanded(
                 child: Text(
-                  "Ukupno: ${cart.totalPrice.toStringAsFixed(2)}",
+                  "Total: ${cart.totalPrice.toStringAsFixed(2)}",
                   style: const TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.bold,

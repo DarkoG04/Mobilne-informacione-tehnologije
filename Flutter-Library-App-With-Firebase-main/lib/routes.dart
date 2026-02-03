@@ -26,4 +26,6 @@ final Map<String, WidgetBuilder> routes = {
   AdminBookList.routeName: (context) => const AdminBookList(),
   AdminCategoryList.routeName : (context) => const AdminCategoryList(),
   AdminUserList.routeName: (context) => const AdminUserList(),
+  InitScreen.routeName: (context) => const InitScreen(),
+  "/init": (context) => const InitScreen(),
 };

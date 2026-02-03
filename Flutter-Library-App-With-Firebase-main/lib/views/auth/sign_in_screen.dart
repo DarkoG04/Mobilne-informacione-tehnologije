@@ -3,7 +3,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:library_app/views/admin/dashboard.dart';
 import 'package:library_app/views/auth/sign_up_screen.dart';
-import 'package:library_app/views/home/home_screen.dart';
+import 'package:library_app/views/init_screen.dart';
 import '../../../theme.dart';
 import '../../../constants.dart';
 
@@ -57,8 +57,10 @@ class SignInScreen extends StatelessWidget {
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            const Text("Don’t have an account? ",
-                style: TextStyle(color: AppTheme.textSecondary)),
+            const Text(
+              "Don’t have an account? ",
+              style: TextStyle(color: AppTheme.textSecondary),
+            ),
             TextButton(
               onPressed: () {
                 Navigator.pushNamed(context, SignUpScreen.routeName);
@@ -66,7 +68,9 @@ class SignInScreen extends StatelessWidget {
               child: const Text(
                 "Sign Up",
                 style: TextStyle(
-                    color: AppTheme.primary, fontWeight: FontWeight.w600),
+                  color: AppTheme.primary,
+                  fontWeight: FontWeight.w600,
+                ),
               ),
             )
           ],
@@ -91,9 +95,12 @@ class _SignInFormState extends State<_SignInForm> {
 
   Future<void> login() async {
     setState(() => isLoading = true);
+
     try {
-      UserCredential cred = await FirebaseAuth.instance
-          .signInWithEmailAndPassword(email: email!, password: password!);
+      final cred = await FirebaseAuth.instance.signInWithEmailAndPassword(
+        email: email!,
+        password: password!,
+      );
 
       final userDoc = await FirebaseFirestore.instance
           .collection('users')
@@ -104,17 +111,31 @@ class _SignInFormState extends State<_SignInForm> {
 
       if (!mounted) return;
 
+      //  Admin može na Dashboard, user ide na InitScreen (BottomNav)
       if (role == 'admin') {
         Navigator.pushNamedAndRemoveUntil(
-            context, DashboardScreen.routeName, (route) => false);
+          context,
+          DashboardScreen.routeName,
+              (route) => false,
+        );
       } else {
         Navigator.pushNamedAndRemoveUntil(
-            context, HomeScreen.routeName, (route) => false);
+          context,
+          InitScreen.routeName,
+              (route) => false,
+        );
       }
     } on FirebaseAuthException catch (e) {
+      if (!mounted) return;
       setState(() => isLoading = false);
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(e.message ?? "Login failed")),
+      );
+    } catch (e) {
+      if (!mounted) return;
+      setState(() => isLoading = false);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text("Unexpected error: $e")),
       );
     }
   }
@@ -125,7 +146,6 @@ class _SignInFormState extends State<_SignInForm> {
       key: _formKey,
       child: Column(
         children: [
-          // Email
           TextFormField(
             keyboardType: TextInputType.emailAddress,
             onSaved: (v) => email = v,
@@ -148,8 +168,6 @@ class _SignInFormState extends State<_SignInForm> {
             ),
           ),
           const SizedBox(height: 20),
-
-          // Password
           TextFormField(
             obscureText: true,
             onSaved: (v) => password = v,
@@ -171,19 +189,17 @@ class _SignInFormState extends State<_SignInForm> {
             ),
           ),
           const SizedBox(height: 32),
-
-          // Sign In Button
           SizedBox(
             width: double.infinity,
             child: ElevatedButton(
               onPressed: isLoading
                   ? null
                   : () {
-                      if (_formKey.currentState!.validate()) {
-                        _formKey.currentState!.save();
-                        login();
-                      }
-                    },
+                if (_formKey.currentState!.validate()) {
+                  _formKey.currentState!.save();
+                  login();
+                }
+              },
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppTheme.primary,
                 padding: const EdgeInsets.symmetric(vertical: 16),
@@ -194,10 +210,12 @@ class _SignInFormState extends State<_SignInForm> {
               child: isLoading
                   ? const CircularProgressIndicator(color: Colors.white)
                   : const Text(
-                      "Sign In",
-                      style:
-                          TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
-                    ),
+                "Sign In",
+                style: TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
             ),
           ),
         ],

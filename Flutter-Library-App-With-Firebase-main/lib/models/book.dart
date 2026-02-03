@@ -6,7 +6,7 @@ class Book {
   final String categoryId;         
   final double? rating;
   final String? image;
-  final bool isAvailable; // new field
+  final bool isAvailable;
   final double price;
 
   Book({
@@ -15,7 +15,7 @@ class Book {
     required this.author,
     required this.description,
     required this.categoryId,
-    required this.price, // ⬅⬅⬅ DODANO
+    required this.price, //
     this.rating,
     this.image,
     this.isAvailable = true,
@@ -28,7 +28,7 @@ class Book {
       'author': author,
       'description': description,
       'categoryId': categoryId,
-      'price': price, // ⬅⬅⬅ DODANO
+      'price': price, //
       'rating': rating,
       'image': image,
       'isAvailable': isAvailable,
@@ -43,7 +43,7 @@ class Book {
       author: data['author'] ?? '',
       description: data['description'] ?? '',
       categoryId: data['categoryId'] ?? '',
-      price: (data['price'] ?? 0).toDouble(), // ⬅⬅⬅ DODANO
+      price: (data['price'] ?? 0).toDouble(),
       rating: data['rating'] != null
           ? (data['rating'] as num).toDouble()
           : null,

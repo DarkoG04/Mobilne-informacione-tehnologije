@@ -1,5 +1,10 @@
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:image_picker/image_picker.dart';
+import 'package:firebase_storage/firebase_storage.dart';
+
 import '../../controllers/book_controller.dart';
 import '../../controllers/category_controller.dart';
 import '../../models/book.dart';
@@ -22,20 +27,54 @@ class _AddBookScreenState extends State<AddBookScreen> {
   String author = '';
   String description = '';
   double? rating;
-  String? imageUrl;
   String? selectedCategoryId;
   bool isAvailable = true;
 
-Widget _sectionTitle(String text) {
-  return Text(
-    text,
-    style: TextStyle(
-      fontSize: 16,
-      fontWeight: FontWeight.bold,
-      color: AppTheme.primary,
-    ),
-  );
-}
+  final ImagePicker _picker = ImagePicker();
+  XFile? _pickedImage;
+  Uint8List? _pickedImageBytes;
+  bool _isUploadingImage = false;
+
+  Widget _sectionTitle(String text) {
+    return Text(
+      text,
+      style: TextStyle(
+        fontSize: 16,
+        fontWeight: FontWeight.bold,
+        color: AppTheme.primary,
+      ),
+    );
+  }
+
+  Future<void> _pickImage() async {
+    final file = await _picker.pickImage(
+      source: ImageSource.gallery,
+      imageQuality: 85,
+    );
+
+    if (file == null) return;
+
+    final bytes = await file.readAsBytes();
+    setState(() {
+      _pickedImage = file;
+      _pickedImageBytes = bytes;
+    });
+  }
+
+  Future<String?> _uploadImage() async {
+    if (_pickedImageBytes == null) return null;
+
+    final fileName = "${DateTime.now().millisecondsSinceEpoch}.jpg";
+    final ref =
+    FirebaseStorage.instance.ref().child("book_images/$fileName");
+
+    await ref.putData(
+      _pickedImageBytes!,
+      SettableMetadata(contentType: "image/jpeg"),
+    );
+
+    return await ref.getDownloadURL();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -49,27 +88,11 @@ Widget _sectionTitle(String text) {
         title: const Text("Add New Book"),
         backgroundColor: AppTheme.primary,
         centerTitle: true,
-        elevation: 2,
       ),
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                "Create a New Book",
-                style: TextStyle(
-                  fontSize: 26,
-                  fontWeight: FontWeight.bold,
-                  color: AppTheme.primaryDark,
-                ),
-              ),
-              const SizedBox(height: 20),
-              _buildFormCard(categories, bookController),
-              const SizedBox(height: 80),
-            ],
-          ),
+          child: _buildFormCard(categories, bookController),
         ),
       ),
       bottomNavigationBar: SafeArea(
@@ -84,9 +107,12 @@ Widget _sectionTitle(String text) {
                     borderRadius: BorderRadius.circular(16)),
               ),
               onPressed: _submit(bookController),
-              child: const Text(
+              child: _isUploadingImage
+                  ? const CircularProgressIndicator(color: Colors.white)
+                  : const Text(
                 "Add Book",
-                style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
+                style:
+                TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
               ),
             ),
           ),
@@ -95,7 +121,8 @@ Widget _sectionTitle(String text) {
     );
   }
 
-  Widget _buildFormCard(List<Category> categories, BookController controller) {
+  Widget _buildFormCard(
+      List<Category> categories, BookController controller) {
     return Card(
       color: AppTheme.surface,
       elevation: 3,
@@ -109,41 +136,59 @@ Widget _sectionTitle(String text) {
             children: [
               _sectionTitle("Basic Information"),
               const SizedBox(height: 12),
-              _textField("Title", _required("Please enter the title"),
-                  (v) => title = v!.trim()),
+              _textField("Title", _required("Enter title"),
+                      (v) => title = v!.trim()),
               const SizedBox(height: 16),
-              _textField("Author", _required("Please enter the author"),
-                  (v) => author = v!.trim()),
+              _textField("Author", _required("Enter author"),
+                      (v) => author = v!.trim()),
+
               const SizedBox(height: 25),
               _sectionTitle("Details"),
               const SizedBox(height: 12),
-              _textField("Description", _required("Please enter description"),
-                  (v) => description = v!.trim(),
+              _textField("Description", _required("Enter description"),
+                      (v) => description = v!.trim(),
                   maxLines: 4),
               const SizedBox(height: 16),
               _textField("Rating (0–5)", (v) {
-                if (v == null || v.isEmpty) return "Enter rating";
-                final parsed = double.tryParse(v);
-                if (parsed == null || parsed < 0 || parsed > 5) {
-                  return "Enter a valid rating (0–5)";
-                }
+                final d = double.tryParse(v ?? '');
+                if (d == null || d < 0 || d > 5) return "0–5 only";
                 return null;
               }, (v) => rating = double.tryParse(v!),
                   inputType: TextInputType.number),
+
               const SizedBox(height: 25),
               _sectionTitle("Category & Availability"),
               const SizedBox(height: 12),
               _categoryDropdown(categories),
               const SizedBox(height: 20),
               _availabilitySwitch(),
+
               const SizedBox(height: 25),
               _sectionTitle("Image"),
               const SizedBox(height: 10),
-              _textField("Image URL (optional)", (_) => null,
-                  (v) => imageUrl = v!.trim()),
-              const SizedBox(height: 16),
-              if (imageUrl != null && imageUrl!.isNotEmpty)
-                _imagePreview(),
+
+              ElevatedButton.icon(
+                onPressed: _pickImage,
+                icon: const Icon(Icons.image),
+                label: const Text("Select Image"),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: AppTheme.primary,
+                  shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(14)),
+                ),
+              ),
+
+              const SizedBox(height: 12),
+              if (_pickedImageBytes != null)
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(12),
+                  child: Image.memory(
+                    _pickedImageBytes!,
+                    height: 140,
+                    width: double.infinity,
+                    fit: BoxFit.cover,
+                  ),
+                ),
             ],
           ),
         ),
@@ -161,22 +206,7 @@ Widget _sectionTitle(String text) {
       keyboardType: inputType,
       decoration: InputDecoration(
         labelText: label,
-        filled: true,
-        fillColor: AppTheme.surface,
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(16),
-          borderSide: BorderSide(color: AppTheme.border),
-        ),
-        enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(16),
-          borderSide: BorderSide(color: AppTheme.border),
-        ),
-        focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(16),
-          borderSide: BorderSide(color: AppTheme.primary, width: 2),
-        ),
-        contentPadding:
-            const EdgeInsets.symmetric(horizontal: 16, vertical: 18),
+        border: OutlineInputBorder(borderRadius: BorderRadius.circular(16)),
       ),
     );
   }
@@ -187,27 +217,8 @@ Widget _sectionTitle(String text) {
       items: categories
           .map((c) => DropdownMenuItem(value: c.id, child: Text(c.name)))
           .toList(),
-      decoration: InputDecoration(
-        labelText: "Category",
-        filled: true,
-        fillColor: AppTheme.surface,
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(16),
-          borderSide: BorderSide(color: AppTheme.border),
-        ),
-        enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(16),
-          borderSide: BorderSide(color: AppTheme.border),
-        ),
-        focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(16),
-          borderSide: BorderSide(color: AppTheme.primary, width: 2),
-        ),
-        contentPadding:
-            const EdgeInsets.symmetric(horizontal: 16, vertical: 18),
-      ),
-      onChanged: (value) => setState(() => selectedCategoryId = value),
-      validator: (v) => v == null ? "Please choose a category" : null,
+      onChanged: (v) => setState(() => selectedCategoryId = v),
+      validator: (v) => v == null ? "Choose category" : null,
     );
   }
 
@@ -215,43 +226,28 @@ Widget _sectionTitle(String text) {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        const Text(
-          "Available",
-          style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
-        ),
+        const Text("Available",
+            style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
         Switch(
           value: isAvailable,
           onChanged: (v) => setState(() => isAvailable = v),
-          activeColor: AppTheme.primary,
         ),
       ],
     );
   }
 
-  Widget _imagePreview() {
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(12),
-      child: Image.network(
-        imageUrl!,
-        height: 130,
-        width: double.infinity,
-        fit: BoxFit.cover,
-      ),
-    );
-  }
-
   FormFieldValidator<String> _required(String message) {
-    return (v) => (v == null || v.trim().isEmpty) ? message : null;
+    return (v) => (v == null || v.isEmpty) ? message : null;
   }
 
   VoidCallback _submit(BookController controller) {
-    return () {
+    return () async {
       if (!_formKey.currentState!.validate()) return;
-
       _formKey.currentState!.save();
 
-      final finalImage =
-          (imageUrl == null || imageUrl!.isEmpty) ? "assets/images/book-blue.jpg" : imageUrl!;
+      setState(() => _isUploadingImage = true);
+
+      final imageUrl = await _uploadImage();
 
       controller.addBook(
         Book(
@@ -261,12 +257,13 @@ Widget _sectionTitle(String text) {
           description: description,
           categoryId: selectedCategoryId!,
           rating: rating,
-          image: finalImage,
+          image: imageUrl ?? '',
           isAvailable: isAvailable,
           price: 0.0,
         ),
       );
 
+      setState(() => _isUploadingImage = false);
       Navigator.pop(context);
     };
   }

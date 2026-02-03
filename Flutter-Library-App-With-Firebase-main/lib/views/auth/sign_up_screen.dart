@@ -1,10 +1,10 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
-import 'package:library_app/views/home/home_screen.dart';
 import '../../theme.dart';
 import '../../constants.dart';
-import '../../models/user.dart'; // AppUser
+import '../../models/user.dart';
+import 'package:library_app/views/init_screen.dart';
 
 class SignUpScreen extends StatelessWidget {
   static String routeName = "/sign_up";
@@ -52,7 +52,7 @@ class _SignUpFormState extends State<_SignUpForm> {
 
     try {
       final userCredential =
-          await FirebaseAuth.instance.createUserWithEmailAndPassword(
+      await FirebaseAuth.instance.createUserWithEmailAndPassword(
         email: email!,
         password: password!,
       );
@@ -73,16 +73,25 @@ class _SignUpFormState extends State<_SignUpForm> {
             .set(appUser.toMap());
 
         if (!mounted) return;
+
+        // ✅ posle signup ideš na InitScreen (BottomNav)
         Navigator.pushNamedAndRemoveUntil(
           context,
-          HomeScreen.routeName,
-          (route) => false,
+          InitScreen.routeName,
+              (route) => false,
         );
       }
     } on FirebaseAuthException catch (e) {
+      if (!mounted) return;
       setState(() => isLoading = false);
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(e.message ?? "Signup failed")),
+      );
+    } catch (e) {
+      if (!mounted) return;
+      setState(() => isLoading = false);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text("Unexpected error: $e")),
       );
     }
   }
@@ -110,16 +119,13 @@ class _SignUpFormState extends State<_SignUpForm> {
           ),
         ),
         const SizedBox(height: 32),
-
         Form(
           key: _formKey,
           child: Column(
             children: [
-              // Name
               TextFormField(
                 onSaved: (v) => name = v?.trim(),
-                validator: (v) =>
-                    v == null || v.isEmpty ? "Name required" : null,
+                validator: (v) => v == null || v.isEmpty ? "Name required" : null,
                 decoration: InputDecoration(
                   labelText: "Name",
                   hintText: "Enter your name",
@@ -134,8 +140,6 @@ class _SignUpFormState extends State<_SignUpForm> {
                 ),
               ),
               const SizedBox(height: 20),
-
-              // Email
               TextFormField(
                 keyboardType: TextInputType.emailAddress,
                 onSaved: (v) => email = v,
@@ -158,8 +162,6 @@ class _SignUpFormState extends State<_SignUpForm> {
                 ),
               ),
               const SizedBox(height: 20),
-
-              // Password
               TextFormField(
                 obscureText: true,
                 onSaved: (v) => password = v,
@@ -182,8 +184,6 @@ class _SignUpFormState extends State<_SignUpForm> {
                 ),
               ),
               const SizedBox(height: 20),
-
-              // Confirm Password
               TextFormField(
                 obscureText: true,
                 onSaved: (v) => confirmPassword = v,
@@ -205,26 +205,23 @@ class _SignUpFormState extends State<_SignUpForm> {
                 ),
               ),
               const SizedBox(height: 32),
-
-              // Sign Up Button
               SizedBox(
                 width: double.infinity,
                 child: ElevatedButton(
                   onPressed: isLoading
                       ? null
                       : () {
-                          if (_formKey.currentState!.validate()) {
-                            _formKey.currentState!.save();
-                            if (password == confirmPassword) {
-                              registerUser();
-                            } else {
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                const SnackBar(
-                                    content: Text("Passwords do not match")),
-                              );
-                            }
-                          }
-                        },
+                    if (_formKey.currentState!.validate()) {
+                      _formKey.currentState!.save();
+                      if (password == confirmPassword) {
+                        registerUser();
+                      } else {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(content: Text("Passwords do not match")),
+                        );
+                      }
+                    }
+                  },
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppTheme.primary,
                     padding: const EdgeInsets.symmetric(vertical: 16),
@@ -235,16 +232,17 @@ class _SignUpFormState extends State<_SignUpForm> {
                   child: isLoading
                       ? const CircularProgressIndicator(color: Colors.white)
                       : const Text(
-                          "Sign Up",
-                          style: TextStyle(
-                              fontSize: 16, fontWeight: FontWeight.w600),
-                        ),
+                    "Sign Up",
+                    style: TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
                 ),
               ),
             ],
           ),
         ),
-
         const SizedBox(height: 24),
         Center(
           child: Text(

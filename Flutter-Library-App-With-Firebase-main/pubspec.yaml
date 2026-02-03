@@ -2,6 +2,8 @@ name: library_app
 description: A new Flutter project.
 publish_to: "none"
 
+
+
 version: 1.0.0+1
 
 environment:
@@ -10,6 +12,8 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+  image_picker: ^1.0.7
+  firebase_storage: ^12.4.10
 
   cupertino_icons: ^1.0.2
   flutter_svg: ^2.0.9

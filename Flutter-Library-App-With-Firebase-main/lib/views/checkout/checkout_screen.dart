@@ -215,7 +215,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
 
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text("Narudžba je kreirana ✅")),
+        const SnackBar(content: Text("order created ")),
       );
       Navigator.pop(context);
     } catch (e) {
@@ -250,12 +250,12 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    "Ukupno artikala: ${cart.totalQty}",
+                    "total items: ${cart.totalQty}",
                     style: const TextStyle(fontSize: 16),
                   ),
                   const SizedBox(height: 6),
                   Text(
-                    "Ukupno: ${cart.totalPrice.toStringAsFixed(2)}",
+                    "total: ${cart.totalPrice.toStringAsFixed(2)}",
                     style: const TextStyle(
                       fontSize: 18,
                       fontWeight: FontWeight.bold,
@@ -279,7 +279,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   const Text(
-                    "Način plaćanja",
+                    "payment method",
                     style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
                   ),
                   const SizedBox(height: 8),
@@ -288,14 +288,14 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                     value: PaymentMethod.card,
                     groupValue: _method,
                     onChanged: (v) => setState(() => _method = v!),
-                    title: const Text("Kartica"),
+                    title: const Text("Card"),
                   ),
 
                   RadioListTile<PaymentMethod>(
                     value: PaymentMethod.cash,
                     groupValue: _method,
                     onChanged: (v) => setState(() => _method = v!),
-                    title: const Text("Pouzećem (Cash)"),
+                    title: const Text("Cash"),
                   ),
 
                   // ✅ PayPal opens dialog
@@ -337,7 +337,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                   width: 22,
                   child: CircularProgressIndicator(strokeWidth: 2),
                 )
-                    : const Text("Potvrdi narudžbu"),
+                    : const Text("Accept order"),
               ),
             ),
           ],

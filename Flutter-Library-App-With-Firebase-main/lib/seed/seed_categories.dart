@@ -8,9 +8,6 @@ Future<Map<String, String>> seedCategories() async {
     await d.reference.delete();
   }
 
-  // (Opcionalno) obriši postojeće kategorije:
-  // final existing = await categoriesRef.get();
-  // for (final d in existing.docs) { await d.reference.delete(); }
 
   final names = <String>[
     'Fiction',
