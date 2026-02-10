@@ -9,11 +9,11 @@ import 'controllers/category_controller.dart';
 import 'routes.dart';
 import 'theme.dart';
 import 'views/splash/splash_screen.dart';
-import 'controllers/cart_controller.dart';
+
 
 
 import 'seed/seed_books.dart';
-
+import 'views/auth/auth_gate.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Firebase.initializeApp();
@@ -35,14 +35,14 @@ class LibraryApp extends StatelessWidget {
         ChangeNotifierProvider(create: (_) => CategoryController()),
         ChangeNotifierProvider(create: (_) => BookController()),
         ChangeNotifierProvider(create: (_) => CartController()),
-        ChangeNotifierProvider(create: (_) => CartController()),
+
 
       ],
       child: MaterialApp(
         title: 'Library App',
         debugShowCheckedModeBanner: false,
         theme: AppTheme.lightTheme(),
-        initialRoute: SplashScreen.routeName,
+        initialRoute: AuthGate.routeName,
         routes: routes,
       ),
     );

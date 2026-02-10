@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-
+import '../category/category_books_screen.dart';
 import '../../controllers/book_controller.dart';
 import '../../controllers/category_controller.dart';
 import '../../controllers/auth_controller.dart';
@@ -150,7 +150,9 @@ class _HomeScreenState extends State<HomeScreen> {
     if (controller.isLoading) {
       return const Center(child: CircularProgressIndicator());
     }
-
+    if (controller.categories.isEmpty) {
+      return const Center(child: Text("No categories found"));
+    }
     return GridView.builder(
       shrinkWrap: true,
       physics: const NeverScrollableScrollPhysics(),
@@ -165,8 +167,19 @@ class _HomeScreenState extends State<HomeScreen> {
         final category = controller.categories[index];
         final image =
             _categoryImages[category.name] ?? "assets/images/fiction.jpg";
-
-        return Card(
+        return InkWell(
+          onTap: () {
+            Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (_) => CategoryBooksScreen(
+                  categoryId: category.id,
+                  categoryName: category.name,
+                ),
+              ),
+            );
+          },
+        child: Card(
           clipBehavior: Clip.antiAlias,
           child: Column(
             children: [
@@ -186,6 +199,7 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
             ],
           ),
+        ),
         );
       },
     );
